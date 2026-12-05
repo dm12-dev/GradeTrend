@@ -3220,8 +3220,30 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: { legend: { position: 'top', labels: { font: { family: 'Pretendard', size: 12, weight: 'bold' } } } },
+          interaction: { mode: 'nearest', intersect: true },
+          plugins: {
+            legend: { position: 'top', labels: { font: { family: 'Pretendard', size: 12, weight: 'bold' } } },
+            tooltip: {
+              displayColors: true,
+              callbacks: {
+                title: (items) => {
+                  if (!items.length) return '';
+                  return `${items[0].label} • ${items[0].dataset.label}`;
+                },
+                label: (ctx) => {
+                  const filtered = getFilteredExams();
+                  const exam = filtered[ctx.dataIndex];
+                  const sub = exam?.subjects?.find(s => s.name === ctx.dataset.label);
+                  if (!sub) return `${ctx.dataset.label}: ${ctx.raw}`;
+                  if (dualViewMode === 'national_percentile') return `전국 백분위: ${ctx.raw}% (${sub.nationalGrade || sub.grade}등급 · 원점수 ${sub.rawScore}점)`;
+                  if (dualViewMode === 'national_std') return `표준점수: ${ctx.raw}점 (백분위 ${sub.nationalPercentile}% · 원점수 ${sub.rawScore}점)`;
+                  if (dualViewMode === 'school_rank') return `학교 석차: ${ctx.raw}위 / ${sub.schoolTotal}명 (원점수 ${sub.rawScore}점 · ${sub.grade}등급)`;
+                  if (dualViewMode === 'class_rank') return `학급 석차: ${ctx.raw}위 / ${sub.classTotal}명 (원점수 ${sub.rawScore}점 · ${sub.grade}등급)`;
+                  return `${ctx.dataset.label}: ${ctx.raw}`;
+                }
+              }
+            }
+          },
           scales: {
             y: { ticks: { font: { family: 'Pretendard' } }, grid: { color: 'rgba(0,0,0,0.04)' } },
             x: { grid: { display: false } }
@@ -3233,9 +3255,27 @@
 
     function updateDualChart() {
       if (!gradeData) return;
-      const filtered = (currentGradeFilter === "all") ? gradeData.exams : gradeData.exams.filter(e => String(e.gradeYear) === String(currentGradeFilter));
+      const filtered = getFilteredExams();
       const labels = filtered.map(e => e.timelineLabel);
       const subjects = ["수학", "과학탐구", "국어", "사회탐구"];
+
+      const titleEl = document.getElementById('dual-main-chart-title');
+      const subEl = document.getElementById('dual-main-chart-sub');
+      if (titleEl && subEl) {
+        if (dualViewMode === 'national_percentile') {
+          titleEl.innerText = '과목별 전국 백분위(%) 변화 추이';
+          subEl.innerText = '공식 전국 성적통지표 기준 [100% 최상단 · 지점 호버 시 해당 과목만 표시]';
+        } else if (dualViewMode === 'national_std') {
+          titleEl.innerText = '과목별 전국 표준점수 변화 추이';
+          subEl.innerText = '공식 전국 성적통지표 기준 [고득점 상단 · 지점 호버 시 해당 과목만 표시]';
+        } else if (dualViewMode === 'school_rank') {
+          titleEl.innerText = '과목별 학교(전교) 석차 변화 추이';
+          subEl.innerText = '교내 석차 기준 [1위 최상단 · 지점 호버 시 해당 과목만 표시]';
+        } else {
+          titleEl.innerText = '과목별 학급 석차 변화 추이';
+          subEl.innerText = '학급 내 석차 기준 [1위 최상단 · 지점 호버 시 해당 과목만 표시]';
+        }
+      }
 
       const datasets = subjects.map(sName => {
         const color = SUBJECT_COLORS[sName] || { line: '#0071e3' };
@@ -3254,7 +3294,9 @@
           borderColor: color.line,
           backgroundColor: color.line,
           borderWidth: 2.5,
-          pointRadius: 5,
+          pointRadius: 5.5,
+          pointHoverRadius: 8,
+          pointHitRadius: 14,
           tension: 0.2
         };
       });
@@ -3349,7 +3391,7 @@
             { type: 'line', label: '국수영 총점 (300점 만점)', data: majorScores, borderColor: '#34c759', borderWidth: 2.5, pointRadius: 5, tension: 0.3 }
           ]
         },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 150, max: 460, grid: { color: 'rgba(0,0,0,0.04)' } }, x: { grid: { display: false } } } }
+        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'nearest', intersect: true }, scales: { y: { min: 150, max: 460, grid: { color: 'rgba(0,0,0,0.04)' } }, x: { grid: { display: false } } } }
       });
 
       const subjects = ["수학", "과학탐구", "국어", "영어", "한국사", "사회탐구"];
@@ -3372,7 +3414,7 @@
       radarBalanceChart = new Chart(ctxRadar, {
         type: 'radar',
         data: { labels: subjects, datasets: radarDatasets },
-        options: { responsive: true, maintainAspectRatio: false, scales: { r: { min: 40, max: 100, grid: { color: 'rgba(0,0,0,0.04)' } } } }
+        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'nearest', intersect: true }, scales: { r: { min: 40, max: 100, grid: { color: 'rgba(0,0,0,0.04)' } } } }
       });
     }
 
@@ -3455,7 +3497,7 @@
       subjectScoreChart = new Chart(ctxScore, {
         type: 'line',
         data: { labels: [], datasets: [] },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { grid: { color: 'rgba(0,0,0,0.04)' } }, x: { grid: { display: false } } } }
+        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'nearest', intersect: true }, scales: { y: { grid: { color: 'rgba(0,0,0,0.04)' } }, x: { grid: { display: false } } } }
       });
 
       if (subjectRankChart) subjectRankChart.destroy();
@@ -3466,6 +3508,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          interaction: { mode: 'nearest', intersect: true },
           scales: {
             y: {
               reverse: true,
@@ -3494,7 +3537,7 @@
       subjectGradeChart = new Chart(ctxGrade, {
         type: 'line',
         data: { labels: [], datasets: [] },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { reverse: true, min: 1, max: 9, grid: { color: 'rgba(0,0,0,0.04)' } }, x: { grid: { display: false } } } }
+        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'nearest', intersect: true }, scales: { y: { reverse: true, min: 1, max: 9, grid: { color: 'rgba(0,0,0,0.04)' } }, x: { grid: { display: false } } } }
       });
       updateSubjectCharts();
     }
