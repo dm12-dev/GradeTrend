@@ -195,7 +195,7 @@
       </div>
 
       <div class="flex items-center space-x-2 text-neutral-500 font-medium">
-        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200/80 font-semibold text-[11px]">
+        <span id="top-exam-status-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200/80 font-semibold text-[11px]">
           <span class="w-1.5 h-1.5 rounded-full bg-blue-500 mr-1.5"></span> 10월 공식 전국통지표 확정: 국·수·탐 종합 92.90% • 수학 1등급(96.25%) 탈환 • 영어 94점 첫 1등급
         </span>
       </div>
@@ -204,6 +204,25 @@
 
   <!-- Main Container -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Empty State for Upcoming Grades (2학년 / 3학년) -->
+    <div id="dashboard-empty-grade" class="hidden apple-card rounded-3xl p-12 sm:p-16 text-center space-y-4 my-6">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-neutral-100 text-neutral-500 flex items-center justify-center">
+        <i data-lucide="calendar-clock" class="w-6 h-6"></i>
+      </div>
+      <div class="space-y-1.5">
+        <h2 id="empty-grade-title" class="text-base sm:text-lg font-extrabold text-neutral-900">해당 학년 모의고사 응시 기록이 없습니다</h2>
+        <p id="empty-grade-desc" class="text-xs sm:text-sm text-neutral-500">아직 치른 시험이 없어 표시할 성적 데이터가 없습니다. 향후 모의고사 응시 후 결과가 등록됩니다.</p>
+      </div>
+      <div class="pt-2">
+        <button onclick="setGradeFilter('1')" class="px-4 py-2 rounded-full bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-bold transition-all">
+          1학년 성적 보기로 돌아가기
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Dashboard Content Wrapper -->
+    <div id="dashboard-active-content" class="space-y-6">
 
     <!-- KPI Metric Cards Grid -->
     <div class="flex flex-wrap items-baseline justify-between gap-1 text-xs text-neutral-500">
@@ -749,6 +768,7 @@
       </div>
     </div>
 
+    </div><!-- /#dashboard-active-content -->
   </main>
 
   <!-- MODAL 1: 원본 성적표 뷰어 -->
@@ -2554,7 +2574,39 @@
       }
     }
 
+    function getFilteredExams() {
+      if (!gradeData || !Array.isArray(gradeData.exams)) return [];
+      if (currentGradeFilter === "all") return gradeData.exams;
+      return gradeData.exams.filter(e => String(e.gradeYear) === String(currentGradeFilter));
+    }
+
     function refreshDashboard() {
+      const filtered = getFilteredExams();
+      const activeBox = document.getElementById('dashboard-active-content');
+      const emptyBox = document.getElementById('dashboard-empty-grade');
+      const topBadge = document.getElementById('top-exam-status-badge');
+
+      if (filtered.length === 0) {
+        if (activeBox) activeBox.classList.add('hidden');
+        if (emptyBox) emptyBox.classList.remove('hidden');
+        const label = currentGradeFilter === '2' ? '고등학교 2학년 (2027학년도 예정)' : '고등학교 3학년 · 수능 (2028학년도 예정)';
+        const titleEl = document.getElementById('empty-grade-title');
+        if (titleEl) titleEl.innerText = `${label} — 응시한 모의고사가 없습니다`;
+        if (topBadge) {
+          topBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full bg-neutral-100 text-neutral-500 border border-neutral-200 font-semibold text-[11px]";
+          topBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-neutral-400 mr-1.5"></span> ${currentGradeFilter}학년 모의고사 응시 전 (등록된 데이터 없음)`;
+        }
+        lucide.createIcons();
+        return;
+      }
+
+      if (activeBox) activeBox.classList.remove('hidden');
+      if (emptyBox) emptyBox.classList.add('hidden');
+      if (topBadge) {
+        topBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200/80 font-semibold text-[11px]";
+        topBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-blue-500 mr-1.5"></span> 10월 공식 전국통지표 확정: 국·수·탐 종합 92.90% • 수학 1등급(96.25%) 탈환 • 영어 94점 첫 1등급`;
+      }
+
       // 1. Overview (Default Active Tab)
       initOverviewCharts();
       renderOverviewCards();
@@ -3281,7 +3333,7 @@
 
     function initOverviewCharts() {
       if (!gradeData) return;
-      const filtered = gradeData.exams;
+      const filtered = getFilteredExams();
       const labels = filtered.map(e => e.timelineLabel);
       const overallScores = filtered.map(e => e.totals.overall);
       const majorScores = filtered.map(e => e.totals.korean_math_english);
@@ -3329,7 +3381,7 @@
       if (!container || !gradeData) return;
       container.innerHTML = '';
       const subjects = ["수학", "과학탐구", "국어", "영어", "한국사", "사회탐구"];
-      const filtered = gradeData.exams;
+      const filtered = getFilteredExams();
 
       subjects.forEach(sName => {
         const history = filtered.map(e => e.subjects.find(s => s.name === sName)).filter(Boolean);
@@ -3449,7 +3501,7 @@
 
     function updateSubjectCharts() {
       if (!gradeData) return;
-      const filtered = gradeData.exams;
+      const filtered = getFilteredExams();
       const labels = filtered.map(e => e.timelineLabel);
       const myScores = filtered.map(e => e.subjects.find(s => s.name === selectedSubject)?.rawScore || null);
       const avgScores = filtered.map(e => e.subjects.find(s => s.name === selectedSubject)?.gradeAvg || null);
