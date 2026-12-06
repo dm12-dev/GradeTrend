@@ -179,47 +179,16 @@
     </div>
   </header>
 
-  <!-- Top Announcement Bar: Grade Filter -->
+  <!-- Info Bar (grade filter and duplicate status badge removed) -->
   <div class="border-b border-black/5 bg-neutral-50/70 backdrop-blur-sm no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-      <div class="flex items-center space-x-2">
-        <span class="text-neutral-400 font-medium flex items-center">
-          <i data-lucide="calendar" class="w-3.5 h-3.5 mr-1"></i> 학년 조회:
-        </span>
-        <div class="flex bg-neutral-200/70 p-0.5 rounded-full text-xs font-semibold">
-          <button onclick="setGradeFilter('all')" id="btn-grade-all" class="grade-filter-btn active px-3 py-1 rounded-full transition-all text-neutral-600">전체 3개년</button>
-          <button onclick="setGradeFilter('1')" id="btn-grade-1" class="grade-filter-btn px-3 py-1 rounded-full transition-all text-neutral-600">1학년</button>
-          <button onclick="setGradeFilter('2')" id="btn-grade-2" class="grade-filter-btn px-3 py-1 rounded-full transition-all text-neutral-600">2학년</button>
-          <button onclick="setGradeFilter('3')" id="btn-grade-3" class="grade-filter-btn px-3 py-1 rounded-full transition-all text-neutral-600">3학년 (수능)</button>
-        </div>
-      </div>
-
-      <div class="flex items-center space-x-2 text-neutral-500 font-medium">
-        <span id="top-exam-status-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200/80 font-semibold text-[11px]">
-          <span class="w-1.5 h-1.5 rounded-full bg-blue-500 mr-1.5"></span> 10월 공식 전국통지표 확정: 국·수·탐 종합 92.90% • 수학 1등급(96.25%) 탈환 • 영어 94점 첫 1등급
-        </span>
-      </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center gap-2 text-xs text-neutral-500 font-medium">
+      <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+      <span id="grade-info-text">고등학교 1학년 · 2026학년도 전국연합학력평가</span>
     </div>
   </div>
 
   <!-- Main Container -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
-    <!-- Empty State for Upcoming Grades (2학년 / 3학년) -->
-    <div id="dashboard-empty-grade" class="hidden apple-card rounded-3xl p-12 sm:p-16 text-center space-y-4 my-6">
-      <div class="w-12 h-12 mx-auto rounded-2xl bg-neutral-100 text-neutral-500 flex items-center justify-center">
-        <i data-lucide="calendar-clock" class="w-6 h-6"></i>
-      </div>
-      <div class="space-y-1.5">
-        <h2 id="empty-grade-title" class="text-base sm:text-lg font-extrabold text-neutral-900">해당 학년 모의고사 응시 기록이 없습니다</h2>
-        <p id="empty-grade-desc" class="text-xs sm:text-sm text-neutral-500">아직 치른 시험이 없어 표시할 성적 데이터가 없습니다. 향후 모의고사 응시 후 결과가 등록됩니다.</p>
-      </div>
-      <div class="pt-2">
-        <button onclick="setGradeFilter('1')" class="px-4 py-2 rounded-full bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-bold transition-all">
-          1학년 성적 보기로 돌아가기
-        </button>
-      </div>
-    </div>
 
     <!-- Active Dashboard Content Wrapper -->
     <div id="dashboard-active-content" class="space-y-6">
@@ -227,7 +196,7 @@
     <!-- KPI Metric Cards Grid -->
     <div class="flex flex-wrap items-baseline justify-between gap-1 text-xs text-neutral-500">
       <span class="font-bold text-neutral-700">📌 최신 시험(10월 20일 서울시교육청) 핵심 요약</span>
-      <span>※ 아래 4개 카드는 모두 10월 시험 기준이며, 하단 '대비'는 직전 9월 시험과의 비교입니다.</span>
+      <span>※ 카드 하단 '대비'는 직전 시험 기준</span>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <!-- Card 1: Combined Percentile -->
@@ -311,7 +280,7 @@
       </button>
       <button onclick="switchTab('tab-dual')" id="btn-tab-dual" class="tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl transition-all flex items-center justify-center space-x-1.5 text-neutral-600">
         <i data-lucide="globe" class="w-4 h-4 text-emerald-600"></i>
-        <span>전국 백분위 듀얼</span>
+        <span>전국 백분위·표준점수</span>
       </button>
       <button onclick="switchTab('tab-admission-stem')" id="btn-tab-admission-stem" class="tab-btn flex-1 min-w-[140px] py-2.5 px-3 rounded-xl transition-all flex items-center justify-center space-x-1.5 text-neutral-600">
         <i data-lucide="graduation-cap" class="w-4 h-4 text-blue-600"></i>
@@ -357,22 +326,14 @@
         </div>
 
         <!-- Selected Exam Summary Banner -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 bg-neutral-50 p-4 rounded-2xl text-xs text-neutral-700">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-neutral-50 p-4 rounded-2xl text-xs text-neutral-700">
           <div>
             <span class="text-neutral-400 block mb-0.5">선택 시험 / 일자</span>
-            <strong class="text-neutral-900 text-sm font-bold" id="adm-summary-name">2026학년도 6월 부산시교육청</strong>
-          </div>
-          <div>
-            <span class="text-neutral-400 block mb-0.5">국·수·영·과 성적</span>
-            <strong class="text-neutral-900 text-sm font-bold" id="adm-summary-grades">국3 (86%) • 수1 (96.7%) • 영2 • 과1 (98.7%)</strong>
-          </div>
-          <div>
-            <span class="text-neutral-400 block mb-0.5">종합 백분위</span>
-            <strong class="text-blue-600 text-sm font-extrabold" id="adm-summary-pct">96.32% (상위 3.68%)</strong>
+            <strong class="text-neutral-900 text-sm font-bold" id="adm-summary-name">2026학년도 10월 서울시교육청</strong>
           </div>
           <div>
             <span class="text-neutral-400 block mb-0.5">사실적 지원선 판정</span>
-            <strong class="text-emerald-700 text-sm font-bold" id="adm-summary-line">성균관·서강·한양 적정 / 연고 소신</strong>
+            <strong class="text-emerald-700 text-sm font-bold" id="adm-summary-line">건국·동국·홍익 적정 / 중앙·시립·경희 소신</strong>
           </div>
         </div>
 
@@ -558,37 +519,10 @@
           <div class="flex bg-neutral-100 p-1 rounded-2xl text-xs font-semibold no-print">
             <button onclick="setDualViewMode('national_percentile')" id="btn-dual-nat-pct" class="exam-toggle-btn active px-3 py-1 rounded-xl transition-all">전국 백분위(%)</button>
             <button onclick="setDualViewMode('national_std')" id="btn-dual-nat-std" class="exam-toggle-btn px-3 py-1 rounded-xl transition-all text-neutral-600 hover:text-neutral-900">전국 표준점수</button>
-            <button onclick="setDualViewMode('school_rank')" id="btn-dual-sch-rank" class="exam-toggle-btn px-3 py-1 rounded-xl transition-all text-neutral-600 hover:text-neutral-900">학교 석차</button>
-            <button onclick="setDualViewMode('class_rank')" id="btn-dual-cls-rank" class="exam-toggle-btn px-3 py-1 rounded-xl transition-all text-neutral-600 hover:text-neutral-900">학급 석차</button>
           </div>
         </div>
         <div class="h-80">
           <canvas id="dualMainChart"></canvas>
-        </div>
-      </div>
-
-      <div class="apple-card rounded-3xl overflow-hidden">
-        <div class="p-5 border-b border-black/5">
-          <h3 class="text-sm font-bold text-neutral-900">학교 석차 vs 전국 백분위·표준점수 1:1 대조표</h3>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs sm:text-sm">
-            <thead class="bg-neutral-50/80 border-b border-black/5 text-neutral-500 font-semibold">
-              <tr>
-                <th class="py-3 px-3">과목명</th>
-                <th class="py-3 px-3 text-center">3월 학교</th>
-                <th class="py-3 px-3 text-center bg-blue-50/40 text-blue-900">3월 전국(표점)</th>
-                <th class="py-3 px-3 text-center">6월 학교</th>
-                <th class="py-3 px-3 text-center bg-blue-50/40 text-blue-900">6월 전국(표점)</th>
-                <th class="py-3 px-3 text-center">9월 학교</th>
-                <th class="py-3 px-3 text-center bg-blue-50/40 text-blue-900">9월 전국(표점)</th>
-                <th class="py-3 px-3 text-center">10월 학교</th>
-                <th class="py-3 px-3 text-center bg-emerald-50/50 text-emerald-900 font-bold">10월 전국(표점)</th>
-                <th class="py-3 px-3 text-center">최신 평가</th>
-              </tr>
-            </thead>
-            <tbody id="dual-table-body" class="divide-y divide-black/5 font-medium"></tbody>
-          </table>
         </div>
       </div>
     </div>
@@ -701,34 +635,6 @@
           <div class="p-3.5 bg-neutral-50 rounded-2xl text-[11px] text-neutral-600 space-y-1.5" id="subject-insight-tips"></div>
         </div>
       </div>
-
-      <!-- Row 3: Detailed History Table for the Selected Subject (NEW) -->
-      <div class="apple-card rounded-3xl overflow-hidden">
-        <div class="p-5 border-b border-black/5 flex items-center justify-between">
-          <div>
-            <h3 class="text-sm font-bold text-neutral-900" id="subject-table-title">과목별 모의고사 전체 성적 및 석차 히스토리</h3>
-            <p class="text-xs text-neutral-500">회차별 원점수, 학급석차, 학교석차 및 전국 지표 통합 비교</p>
-          </div>
-          <span class="text-xs px-2.5 py-1 rounded-full bg-neutral-100 font-semibold text-neutral-600">고등학교 1학년</span>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs sm:text-sm">
-            <thead class="bg-neutral-50/80 border-b border-black/5 text-neutral-500 font-semibold">
-              <tr>
-                <th class="py-3 px-4">시험 회차</th>
-                <th class="py-3 px-4 text-center">원점수 / 만점</th>
-                <th class="py-3 px-4 text-center">학년 평균 (편차)</th>
-                <th class="py-3 px-4 text-center text-purple-700 font-bold bg-purple-50/50">학급 석차</th>
-                <th class="py-3 px-4 text-center text-blue-700 font-bold bg-blue-50/50">학교(전교) 석차</th>
-                <th class="py-3 px-4 text-center">학교 백분율</th>
-                <th class="py-3 px-4 text-center bg-emerald-50/40 text-emerald-900">전국 백분위(표점)</th>
-                <th class="py-3 px-4 text-center">전국 등급</th>
-              </tr>
-            </thead>
-            <tbody id="subject-history-table-body" class="divide-y divide-black/5 font-medium"></tbody>
-          </table>
-        </div>
-      </div>
     </div>
 
     <!-- ======================================================== -->
@@ -743,9 +649,10 @@
             <h3 class="text-sm sm:text-base font-bold text-neutral-900" id="detailed-table-title">성적 상세표</h3>
             <p class="text-xs text-neutral-500" id="detailed-table-applicants"></p>
           </div>
-          <div class="flex items-center space-x-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
             <span class="px-3 py-1 rounded-full bg-neutral-100 font-bold" id="detailed-table-tot1">국수영</span>
             <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 font-bold" id="detailed-table-tot2">전체총점</span>
+            <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold hidden" id="detailed-table-pct">국·수·탐</span>
           </div>
         </div>
         <div class="overflow-x-auto">
@@ -823,20 +730,6 @@
         </button>
       </div>
       <div class="p-6 space-y-4 text-xs sm:text-sm overflow-auto custom-scrollbar">
-        <div class="p-4 bg-amber-50/70 border border-amber-200/80 rounded-2xl space-y-2">
-          <span class="font-bold text-amber-950 flex items-center">
-            <i data-lucide="clock" class="w-4 h-4 mr-1 text-amber-600"></i> 9월 전국 성적통지표 백분위 입력 (도착 시)
-          </span>
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <input type="number" id="quick-kor-pct" placeholder="국어 백분위(%)" class="px-3 py-1.5 border border-neutral-300 rounded-xl bg-white text-xs">
-            <input type="number" id="quick-math-pct" placeholder="수학 백분위(%)" class="px-3 py-1.5 border border-neutral-300 rounded-xl bg-white text-xs">
-            <input type="number" id="quick-soc-pct" placeholder="사회 백분위(%)" class="px-3 py-1.5 border border-neutral-300 rounded-xl bg-white text-xs">
-            <input type="number" id="quick-sci-pct" placeholder="과학 백분위(%)" class="px-3 py-1.5 border border-neutral-300 rounded-xl bg-white text-xs">
-          </div>
-          <button onclick="updateSeptemberNationalScores()" class="w-full py-2 bg-neutral-900 hover:bg-neutral-800 text-white font-bold rounded-xl text-xs transition-all shadow-sm">
-            9월 전국 백분위 확정치 저장
-          </button>
-        </div>
         <div class="flex justify-between items-center pt-2">
           <button onclick="downloadJsonData()" class="px-3.5 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-semibold text-xs transition-all">JSON 다운로드 백업</button>
           <button onclick="resetToOriginalData()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs transition-all">초기 데이터로 복원</button>
@@ -2581,32 +2474,6 @@
     }
 
     function refreshDashboard() {
-      const filtered = getFilteredExams();
-      const activeBox = document.getElementById('dashboard-active-content');
-      const emptyBox = document.getElementById('dashboard-empty-grade');
-      const topBadge = document.getElementById('top-exam-status-badge');
-
-      if (filtered.length === 0) {
-        if (activeBox) activeBox.classList.add('hidden');
-        if (emptyBox) emptyBox.classList.remove('hidden');
-        const label = currentGradeFilter === '2' ? '고등학교 2학년 (2027학년도 예정)' : '고등학교 3학년 · 수능 (2028학년도 예정)';
-        const titleEl = document.getElementById('empty-grade-title');
-        if (titleEl) titleEl.innerText = `${label} — 응시한 모의고사가 없습니다`;
-        if (topBadge) {
-          topBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full bg-neutral-100 text-neutral-500 border border-neutral-200 font-semibold text-[11px]";
-          topBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-neutral-400 mr-1.5"></span> ${currentGradeFilter}학년 모의고사 응시 전 (등록된 데이터 없음)`;
-        }
-        lucide.createIcons();
-        return;
-      }
-
-      if (activeBox) activeBox.classList.remove('hidden');
-      if (emptyBox) emptyBox.classList.add('hidden');
-      if (topBadge) {
-        topBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200/80 font-semibold text-[11px]";
-        topBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-blue-500 mr-1.5"></span> 10월 공식 전국통지표 확정: 국·수·탐 종합 92.90% • 수학 1등급(96.25%) 탈환 • 영어 94점 첫 1등급`;
-      }
-
       // 1. Overview (Default Active Tab)
       initOverviewCharts();
       renderOverviewCards();
@@ -2618,9 +2485,8 @@
       // 3. Diagnostics & Questions
       renderDiagnosticsTab();
 
-      // 4. Dual Tracker
+      // 4. National Percentile & Std Score
       initDualChart();
-      renderDualTable();
 
       // 5. STEM Admission
       renderAdmissionTab();
@@ -2657,7 +2523,6 @@
         renderDiagnosticsTab();
       } else if (tabId === 'tab-dual') {
         initDualChart();
-        renderDualTable();
       } else if (tabId === 'tab-admission-stem') {
         renderAdmissionTab();
       } else if (tabId === 'tab-table') {
@@ -2665,15 +2530,6 @@
         renderDetailedTable(activeDetailedExamIndex);
       }
       lucide.createIcons();
-    }
-
-    function setGradeFilter(grade) {
-      currentGradeFilter = grade;
-      ['all', '1', '2', '3'].forEach(g => {
-        const btn = document.getElementById(`btn-grade-${g}`);
-        if (btn) btn.className = (g === grade) ? "grade-filter-btn active px-3 py-1 rounded-full transition-all text-neutral-600" : "grade-filter-btn px-3 py-1 rounded-full transition-all text-neutral-600";
-      });
-      refreshDashboard();
     }
 
     // ========================================================
@@ -2714,23 +2570,13 @@
       if (!profile) return;
 
       document.getElementById('adm-summary-name').innerText = profile.examName;
-      if (activeAdmissionExamId === 'g1-06') {
-        document.getElementById('adm-summary-grades').innerText = "국3 (86%) • 수1 (96.7%) • 영2 • 과1 (98.7% 만점)";
-        document.getElementById('adm-summary-pct').innerText = "96.32% (상위 3.68%)";
-        document.getElementById('adm-summary-line').innerText = "성균관·서강·한양 적정 / 연고 소신";
-      } else if (activeAdmissionExamId === 'g1-03') {
-        document.getElementById('adm-summary-grades').innerText = "국4 (70.2%) • 수1 (98.2%) • 영3 • 과3 (87.0%)";
-        document.getElementById('adm-summary-pct').innerText = "91.37% (상위 8.63%)";
-        document.getElementById('adm-summary-line').innerText = "건국·동국·홍익 적정 / 중앙·시립 소신";
-      } else if (activeAdmissionExamId === 'g1-09') {
-        document.getElementById('adm-summary-grades').innerText = "국3 (82.7%, 121점) • 수2 (90.55%, 129점) • 영3 (78점) • 과1 (96.39%, 68점)";
-        document.getElementById('adm-summary-pct').innerText = "91.13% (상위 8.87%) • 수·탐 93.25%";
-        document.getElementById('adm-summary-line').innerText = "동국·아주·숭실 적정 / 건국·홍익 소신";
-      } else {
-        document.getElementById('adm-summary-grades').innerText = "국3 (81.8%, 120점) • 수1 (96.25%, 138점) • 영1 (94점) • 과2 (92.14%, 66점)";
-        document.getElementById('adm-summary-pct').innerText = "92.90% (상위 7.10%) • 수·탐 95.68%";
-        document.getElementById('adm-summary-line').innerText = "건국·동국·홍익 적정 / 중앙·시립·경희 소신";
-      }
+      const admLineMap = {
+        'g1-06': '성균관·서강·한양 적정 / 연고 소신',
+        'g1-03': '건국·동국·홍익 적정 / 중앙·시립 소신',
+        'g1-09': '동국·아주·숭실 적정 / 건국·홍익 소신',
+        'g1-10': '건국·동국·홍익 적정 / 중앙·시립·경희 소신'
+      };
+      document.getElementById('adm-summary-line').innerText = admLineMap[activeAdmissionExamId] || '';
       document.getElementById('adm-summary-desc').innerText = profile.admissionSummary;
 
       const container = document.getElementById('stem-recommendation-container');
@@ -3200,12 +3046,12 @@
     }
 
     // ========================================================
-    // TAB 3: DUAL TRACKER & EXISTING CHARTS
+    // TAB 3: NATIONAL PERCENTILE & STD SCORE TRACKER
     // ========================================================
     function setDualViewMode(mode) {
       dualViewMode = mode;
-      ['national_percentile', 'national_std', 'school_rank', 'class_rank'].forEach(m => {
-        const btn = document.getElementById({ 'national_percentile': 'btn-dual-nat-pct', 'national_std': 'btn-dual-nat-std', 'school_rank': 'btn-dual-sch-rank', 'class_rank': 'btn-dual-cls-rank' }[m]);
+      ['national_percentile', 'national_std'].forEach(m => {
+        const btn = document.getElementById({ 'national_percentile': 'btn-dual-nat-pct', 'national_std': 'btn-dual-nat-std' }[m]);
         if (btn) btn.className = (m === mode) ? "exam-toggle-btn active px-3 py-1 rounded-xl transition-all" : "exam-toggle-btn px-3 py-1 rounded-xl transition-all text-neutral-600 hover:text-neutral-900";
       });
       updateDualChart();
@@ -3236,10 +3082,7 @@
                   const sub = exam?.subjects?.find(s => s.name === ctx.dataset.label);
                   if (!sub) return `${ctx.dataset.label}: ${ctx.raw}`;
                   if (dualViewMode === 'national_percentile') return `전국 백분위: ${ctx.raw}% (${sub.nationalGrade || sub.grade}등급 · 원점수 ${sub.rawScore}점)`;
-                  if (dualViewMode === 'national_std') return `표준점수: ${ctx.raw}점 (백분위 ${sub.nationalPercentile}% · 원점수 ${sub.rawScore}점)`;
-                  if (dualViewMode === 'school_rank') return `학교 석차: ${ctx.raw}위 / ${sub.schoolTotal}명 (원점수 ${sub.rawScore}점 · ${sub.grade}등급)`;
-                  if (dualViewMode === 'class_rank') return `학급 석차: ${ctx.raw}위 / ${sub.classTotal}명 (원점수 ${sub.rawScore}점 · ${sub.grade}등급)`;
-                  return `${ctx.dataset.label}: ${ctx.raw}`;
+                  return `표준점수: ${ctx.raw}점 (백분위 ${sub.nationalPercentile}% · 원점수 ${sub.rawScore}점)`;
                 }
               }
             }
@@ -3265,15 +3108,9 @@
         if (dualViewMode === 'national_percentile') {
           titleEl.innerText = '과목별 전국 백분위(%) 변화 추이';
           subEl.innerText = '공식 전국 성적통지표 기준 [100% 최상단 · 지점 호버 시 해당 과목만 표시]';
-        } else if (dualViewMode === 'national_std') {
+        } else {
           titleEl.innerText = '과목별 전국 표준점수 변화 추이';
           subEl.innerText = '공식 전국 성적통지표 기준 [고득점 상단 · 지점 호버 시 해당 과목만 표시]';
-        } else if (dualViewMode === 'school_rank') {
-          titleEl.innerText = '과목별 학교(전교) 석차 변화 추이';
-          subEl.innerText = '교내 석차 기준 [1위 최상단 · 지점 호버 시 해당 과목만 표시]';
-        } else {
-          titleEl.innerText = '과목별 학급 석차 변화 추이';
-          subEl.innerText = '학급 내 석차 기준 [1위 최상단 · 지점 호버 시 해당 과목만 표시]';
         }
       }
 
@@ -3282,10 +3119,7 @@
         const data = filtered.map(exam => {
           const sub = exam.subjects.find(s => s.name === sName);
           if (!sub) return null;
-          if (dualViewMode === 'national_percentile') return sub.nationalPercentile;
-          if (dualViewMode === 'national_std') return sub.nationalStdScore;
-          if (dualViewMode === 'school_rank') return sub.schoolRank;
-          if (dualViewMode === 'class_rank') return sub.classRank;
+          return (dualViewMode === 'national_percentile') ? sub.nationalPercentile : sub.nationalStdScore;
         });
 
         return {
@@ -3308,69 +3142,13 @@
         dualMainChart.options.scales.y.min = 65;
         dualMainChart.options.scales.y.max = 100;
         dualMainChart.options.scales.y.ticks.callback = v => `${v}%`;
-      } else if (dualViewMode === 'national_std') {
+      } else {
         dualMainChart.options.scales.y.reverse = false;
         dualMainChart.options.scales.y.min = 40;
         dualMainChart.options.scales.y.max = 160;
         dualMainChart.options.scales.y.ticks.callback = v => `${v}점`;
-      } else {
-        dualMainChart.options.scales.y.reverse = true;
-        dualMainChart.options.scales.y.min = 1;
-        dualMainChart.options.scales.y.max = (dualViewMode === 'school_rank') ? 90 : 12;
-        dualMainChart.options.scales.y.ticks.callback = v => `${v}위`;
       }
       dualMainChart.update();
-    }
-
-    function renderDualTable() {
-      const tbody = document.getElementById('dual-table-body');
-      if (!tbody || !gradeData) return;
-      tbody.innerHTML = '';
-      const subjects = ["수학", "과학탐구", "국어", "영어", "한국사", "사회탐구"];
-      const exams = gradeData.exams;
-
-      subjects.forEach(sName => {
-        const e1 = exams[0]?.subjects.find(s => s.name === sName);
-        const e2 = exams[1]?.subjects.find(s => s.name === sName);
-        const e3 = exams[2]?.subjects.find(s => s.name === sName);
-        const e4 = exams[3]?.subjects.find(s => s.name === sName);
-        const color = SUBJECT_COLORS[sName] || { line: '#0071e3' };
-
-        const tr = document.createElement('tr');
-        tr.className = "hover:bg-neutral-50/60 transition-colors";
-
-        const fmtRank = (e) => (e && e.schoolRank !== null && e.schoolRank !== undefined)
-          ? `${e.schoolRank}위 <span class="text-[11px] text-neutral-400 font-normal">(${e.schoolPercent}%)</span>`
-          : `<span class="text-neutral-400 font-normal">-</span>`;
-        const fmtNat = (e) => e?.nationalPercentile
-          ? `${e.nationalPercentile}% <span class="text-[11px] font-normal text-neutral-400">(${e.nationalStdScore}점)</span>`
-          : (e?.nationalGrade ? `${e.nationalGrade}등급` : '-');
-
-        let evalBadge = `<span class="px-2 py-0.5 rounded text-xs bg-neutral-100 text-neutral-600">전국 상위</span>`;
-        if (sName === '수학') evalBadge = `<span class="px-2 py-0.5 rounded text-xs bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">1등급 탈환 (96.25%)</span>`;
-        if (sName === '과학탐구') evalBadge = `<span class="px-2 py-0.5 rounded text-xs bg-blue-50 text-blue-700 font-bold border border-blue-200">2등급 상위 (92.14%)</span>`;
-        if (sName === '국어') evalBadge = `<span class="px-2 py-0.5 rounded text-xs bg-amber-50 text-amber-800 font-medium border border-amber-200">3등급 정체 (81.81%)</span>`;
-        if (sName === '영어') evalBadge = `<span class="px-2 py-0.5 rounded text-xs bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">첫 1등급 (94점)</span>`;
-        if (sName === '한국사') evalBadge = `<span class="px-2 py-0.5 rounded text-xs bg-blue-50 text-blue-700 font-bold border border-blue-200">1등급 유지 (41점)</span>`;
-        if (sName === '사회탐구') evalBadge = `<span class="px-2 py-0.5 rounded text-xs bg-neutral-100 text-neutral-600 border border-neutral-200">3등급 (79.80%)</span>`;
-
-        tr.innerHTML = `
-          <td class="py-3 px-3 font-bold text-neutral-900 flex items-center whitespace-nowrap">
-            <span class="w-2 h-2 rounded-full mr-2" style="background-color: ${color.line}"></span>
-            ${sName}
-          </td>
-          <td class="py-3 px-3 text-center font-bold text-neutral-700 whitespace-nowrap">${fmtRank(e1)}</td>
-          <td class="py-3 px-3 text-center bg-blue-50/30 font-black text-blue-800 whitespace-nowrap">${fmtNat(e1)}</td>
-          <td class="py-3 px-3 text-center font-bold text-neutral-700 whitespace-nowrap">${fmtRank(e2)}</td>
-          <td class="py-3 px-3 text-center bg-blue-50/30 font-black text-blue-800 whitespace-nowrap">${fmtNat(e2)}</td>
-          <td class="py-3 px-3 text-center font-bold text-neutral-700 whitespace-nowrap">${fmtRank(e3)}</td>
-          <td class="py-3 px-3 text-center bg-blue-50/30 font-black text-blue-800 whitespace-nowrap">${fmtNat(e3)}</td>
-          <td class="py-3 px-3 text-center font-bold text-neutral-700 whitespace-nowrap">${fmtRank(e4)}</td>
-          <td class="py-3 px-3 text-center bg-emerald-50/40 font-black text-emerald-800 whitespace-nowrap">${fmtNat(e4)}</td>
-          <td class="py-3 px-3 text-center whitespace-nowrap">${evalBadge}</td>
-        `;
-        tbody.appendChild(tr);
-      });
     }
 
     function initOverviewCharts() {
@@ -3627,41 +3405,6 @@
           `;
         }
       }
-
-      // 5. Update Detailed History Table
-      const historyTbody = document.getElementById('subject-history-table-body');
-      if (historyTbody) {
-        historyTbody.innerHTML = '';
-        filtered.forEach(exam => {
-          const sub = exam.subjects.find(s => s.name === selectedSubject);
-          if (!sub) return;
-          const tr = document.createElement('tr');
-          tr.className = "hover:bg-neutral-50/60 transition-colors";
-          let avgCell = '-';
-          if (sub.gradeAvg !== null && sub.gradeAvg !== undefined) {
-            const diff = (sub.rawScore - sub.gradeAvg).toFixed(1);
-            const diffText = (diff >= 0) ? `+${diff}` : `${diff}`;
-            avgCell = `${sub.gradeAvg} <span class="text-xs font-semibold ${diff >= 0 ? 'text-emerald-600' : 'text-rose-600'}">(${diffText})</span>`;
-          } else if (sub.nationalAvg) {
-            const nDiff = (sub.rawScore - sub.nationalAvg).toFixed(1);
-            avgCell = `<span class="text-xs text-neutral-400">전국 ${sub.nationalAvg}</span> <span class="text-xs font-semibold text-emerald-600">(+${nDiff})</span>`;
-          }
-          const clsCell = (sub.classRank !== null && sub.classRank !== undefined) ? `${sub.classRank}위 <span class="text-xs font-normal text-neutral-400">/ ${sub.classTotal}명</span>` : '-';
-          const schCell = (sub.schoolRank !== null && sub.schoolRank !== undefined) ? `${sub.schoolRank}위 <span class="text-xs font-normal text-neutral-400">/ ${sub.schoolTotal}명</span>` : '-';
-          const pctCell = (sub.schoolPercent !== null && sub.schoolPercent !== undefined) ? `${sub.schoolPercent}%` : '-';
-          tr.innerHTML = `
-            <td class="py-3 px-4 font-bold text-neutral-900">${exam.name}</td>
-            <td class="py-3 px-4 text-center font-black text-neutral-900 text-sm">${sub.rawScore} <span class="text-xs font-normal text-neutral-400">/ ${sub.maxScore}</span></td>
-            <td class="py-3 px-4 text-center text-neutral-500">${avgCell}</td>
-            <td class="py-3 px-4 text-center bg-purple-50/40 text-purple-900 font-extrabold text-sm">${clsCell}</td>
-            <td class="py-3 px-4 text-center bg-blue-50/40 text-blue-900 font-extrabold text-sm">${schCell}</td>
-            <td class="py-3 px-4 text-center font-semibold text-neutral-700">${pctCell}</td>
-            <td class="py-3 px-4 text-center bg-emerald-50/30 text-emerald-900 font-bold">${sub.nationalPercentile ? `${sub.nationalPercentile}% (${sub.nationalStdScore}점)` : '-'}</td>
-            <td class="py-3 px-4 text-center"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${sub.grade === 1 ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700'}">${sub.nationalGrade || sub.grade}등급</span></td>
-          `;
-          historyTbody.appendChild(tr);
-        });
-      }
     }
 
     function renderDetailedExamButtons() {
@@ -3685,8 +3428,23 @@
       if (!exam) return;
 
       document.getElementById('detailed-table-title').innerText = `${exam.name} 성적 상세표`;
+      const appEl = document.getElementById('detailed-table-applicants');
+      if (appEl) {
+        appEl.innerText = exam.nationalApplicants
+          ? `실시일 ${exam.date} · 전국 응시자 ${exam.nationalApplicants.toLocaleString()}명`
+          : `실시일 ${exam.date}`;
+      }
       document.getElementById('detailed-table-tot1').innerText = `국수영: ${exam.totals.korean_math_english}점`;
       document.getElementById('detailed-table-tot2').innerText = `전체총점: ${exam.totals.overall}점`;
+      const pctEl = document.getElementById('detailed-table-pct');
+      if (pctEl) {
+        if (exam.combinedPercentiles?.korean_math_inquiry) {
+          pctEl.innerText = `국·수·탐 ${exam.combinedPercentiles.korean_math_inquiry}% · 수·탐 ${exam.combinedPercentiles.math_inquiry}%`;
+          pctEl.classList.remove('hidden');
+        } else {
+          pctEl.classList.add('hidden');
+        }
+      }
 
       const tbody = document.getElementById('detailed-table-body');
       tbody.innerHTML = '';
@@ -3773,24 +3531,6 @@
     function closeDataModal() {
       document.getElementById('data-modal').classList.add('hidden');
       document.getElementById('data-modal').classList.remove('flex');
-    }
-    function updateSeptemberNationalScores() {
-      const korPct = parseFloat(document.getElementById('quick-kor-pct').value);
-      const mathPct = parseFloat(document.getElementById('quick-math-pct').value);
-      const socPct = parseFloat(document.getElementById('quick-soc-pct').value);
-      const sciPct = parseFloat(document.getElementById('quick-sci-pct').value);
-      const sepExam = gradeData.exams[2];
-      if (sepExam) {
-        if (!isNaN(korPct)) sepExam.subjects.find(s => s.name === '국어').nationalPercentile = korPct;
-        if (!isNaN(mathPct)) sepExam.subjects.find(s => s.name === '수학').nationalPercentile = mathPct;
-        if (!isNaN(socPct)) sepExam.subjects.find(s => s.name === '사회탐구').nationalPercentile = socPct;
-        if (!isNaN(sciPct)) sepExam.subjects.find(s => s.name === '과학탐구').nationalPercentile = sciPct;
-        sepExam.status = "confirmed";
-        localStorage.setItem('student_grade_data_v5', JSON.stringify(gradeData));
-        alert("9월 전국 성적통지표 데이터가 반영되었습니다.");
-        closeDataModal();
-        location.reload();
-      }
     }
     function downloadJsonData() {
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(gradeData, null, 2));
