@@ -6,8 +6,9 @@
   <title>모의고사 성적 분석 & 서울 주요 대학 이공계열 진학 시스템</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js CDN -->
+  <!-- Chart.js CDN & DataLabels Plugin -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
   <!-- Lucide Icons CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <script>
@@ -278,10 +279,6 @@
         <i data-lucide="crosshair" class="w-4 h-4 text-rose-500"></i>
         <span>오답 정밀 진단 & 처방전</span>
       </button>
-      <button onclick="switchTab('tab-dual')" id="btn-tab-dual" class="tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl transition-all flex items-center justify-center space-x-1.5 text-neutral-600">
-        <i data-lucide="globe" class="w-4 h-4 text-emerald-600"></i>
-        <span>전국 백분위·표준점수</span>
-      </button>
       <button onclick="switchTab('tab-admission-stem')" id="btn-tab-admission-stem" class="tab-btn flex-1 min-w-[140px] py-2.5 px-3 rounded-xl transition-all flex items-center justify-center space-x-1.5 text-neutral-600">
         <i data-lucide="graduation-cap" class="w-4 h-4 text-blue-600"></i>
         <span>이공계 대학·학과 추천</span>
@@ -506,28 +503,6 @@
     </div>
 
     <!-- ======================================================== -->
-    <!-- TAB 3: 전국 백분위 & 학교 석차 듀얼 분석               -->
-    <!-- ======================================================== -->
-    <div id="tab-dual" class="tab-content hidden space-y-6">
-      <div class="apple-card p-5 rounded-3xl space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base font-bold text-neutral-900" id="dual-main-chart-title">과목별 전국 백분위(%) 변화 추이</h2>
-            <p class="text-xs text-neutral-500" id="dual-main-chart-sub">공식 전국 성적통지표 기준 [100% 최상단]</p>
-          </div>
-
-          <div class="flex bg-neutral-100 p-1 rounded-2xl text-xs font-semibold no-print">
-            <button onclick="setDualViewMode('national_percentile')" id="btn-dual-nat-pct" class="exam-toggle-btn active px-3 py-1 rounded-xl transition-all">전국 백분위(%)</button>
-            <button onclick="setDualViewMode('national_std')" id="btn-dual-nat-std" class="exam-toggle-btn px-3 py-1 rounded-xl transition-all text-neutral-600 hover:text-neutral-900">전국 표준점수</button>
-          </div>
-        </div>
-        <div class="h-80">
-          <canvas id="dualMainChart"></canvas>
-        </div>
-      </div>
-    </div>
-
-    <!-- ======================================================== -->
     <!-- TAB 1: 종합 개요 (OVERVIEW) — 기본 활성 탭             -->
     <!-- ======================================================== -->
     <div id="tab-overview" class="tab-content space-y-6">
@@ -563,7 +538,7 @@
     </div>
 
     <!-- ======================================================== -->
-    <!-- TAB 5: 과목별 성적 추이 (SUBJECTS)                       -->
+    <!-- TAB 5: 과목별 성적 추이 & 전국 백분위·표준점수 (통합)   -->
     <!-- ======================================================== -->
     <div id="tab-subject" class="tab-content hidden space-y-6">
       <div class="apple-card p-4 rounded-3xl flex flex-wrap items-center justify-between gap-3">
@@ -577,12 +552,15 @@
         </label>
       </div>
 
-      <!-- Charts Grid Row 1: Score Chart & School/Class Rank Chart -->
+      <!-- Charts Grid Row 1: Score Chart & National Percentile/Std Chart -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Chart 1: Raw Score vs Grade Average -->
+        <!-- Chart 1: Raw Score vs Average -->
         <div class="apple-card p-6 rounded-3xl space-y-4">
           <div class="flex items-center justify-between">
-            <h2 class="text-base font-bold text-neutral-900">원점수 vs 학년 평균 비교</h2>
+            <div>
+              <h2 class="text-base font-bold text-neutral-900">원점수 vs 평균 비교</h2>
+              <p class="text-[11px] text-neutral-400">3~9월 학교 평균 · 10월 전국 평균 기준</p>
+            </div>
             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700" id="subject-score-badge">수학</span>
           </div>
           <div class="h-72">
@@ -590,7 +568,31 @@
           </div>
         </div>
 
-        <!-- Chart 2: School & Class Rank Trends (NEW) -->
+        <!-- Chart 2: Selected Subject National Percentile / Std Score -->
+        <div class="apple-card p-6 rounded-3xl space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-neutral-900" id="subject-nat-chart-title">전국 백분위(%) 변화 추이</h2>
+              <p class="text-[11px] text-neutral-400" id="subject-nat-chart-sub">공식 전국 성적통지표 기준</p>
+            </div>
+            <div class="flex bg-neutral-100 p-0.5 rounded-xl text-[11px] font-semibold no-print">
+              <button onclick="setSubjectNatMode('percentile')" id="btn-sub-nat-pct" class="exam-toggle-btn active px-2.5 py-1 rounded-lg transition-all">백분위(%)</button>
+              <button onclick="setSubjectNatMode('std')" id="btn-sub-nat-std" class="exam-toggle-btn px-2.5 py-1 rounded-lg transition-all text-neutral-600 hover:text-neutral-900">표준점수</button>
+            </div>
+          </div>
+          <div class="h-72 relative">
+            <canvas id="subjectNationalChart"></canvas>
+            <div id="subject-nat-empty" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center bg-neutral-50/80 rounded-2xl p-4">
+              <p class="text-xs font-bold text-neutral-600">영어·한국사는 절대평가 과목입니다</p>
+              <p class="text-[11px] text-neutral-400 mt-1">전국 백분위·표준점수가 산출되지 않으며 원점수 기준으로 등급이 부여됩니다.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Grid Row 2: School/Class Rank Chart & Grade Trend -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Chart 3: School & Class Rank Trends -->
         <div class="apple-card p-6 rounded-3xl space-y-4">
           <div class="flex items-center justify-between">
             <div>
@@ -602,15 +604,12 @@
               <span class="flex items-center text-purple-600"><span class="w-2.5 h-2.5 rounded-full bg-purple-600 mr-1.5"></span> 학급석차</span>
             </div>
           </div>
-          <div class="h-72">
+          <div class="h-64">
             <canvas id="subjectRankChart"></canvas>
           </div>
         </div>
-      </div>
 
-      <!-- Charts Grid Row 2: National Grade Trend & Subject Insight Card -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Chart 3: Grade Trend -->
+        <!-- Chart 4: Grade Trend -->
         <div class="apple-card p-6 rounded-3xl space-y-4">
           <div class="flex items-center justify-between">
             <h2 class="text-base font-bold text-neutral-900">전국 등급 변화 추이</h2>
@@ -620,19 +619,35 @@
             <canvas id="subjectGradeChart"></canvas>
           </div>
         </div>
+      </div>
 
-        <!-- Card 4: Subject Analysis & Recommendations -->
-        <div class="apple-card p-6 rounded-3xl space-y-3 flex flex-col justify-between">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between border-b border-black/5 pb-2.5">
-              <h3 class="text-sm font-bold text-neutral-900 flex items-center" id="subject-insight-title">
-                <i data-lucide="sparkles" class="w-4 h-4 mr-1.5 text-blue-600"></i> 과목 분석 리포트
-              </h3>
-              <span class="text-xs px-2.5 py-0.5 rounded-full font-bold bg-neutral-100 text-neutral-700" id="subject-rank-badge">전교 석차 추이</span>
-            </div>
-            <p class="text-xs text-neutral-600 leading-relaxed pt-1" id="subject-insight-desc"></p>
+      <!-- Row 3: Subject Analysis & Recommendations -->
+      <div class="apple-card p-6 rounded-3xl space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-black/5 pb-2.5">
+          <h3 class="text-sm font-bold text-neutral-900 flex items-center" id="subject-insight-title">
+            <i data-lucide="sparkles" class="w-4 h-4 mr-1.5 text-blue-600"></i> 과목 분석 리포트
+          </h3>
+          <span class="text-xs px-2.5 py-0.5 rounded-full font-bold bg-neutral-100 text-neutral-700" id="subject-rank-badge">전교 석차 추이</span>
+        </div>
+        <p class="text-xs text-neutral-600 leading-relaxed pt-1" id="subject-insight-desc"></p>
+        <div class="p-3.5 bg-neutral-50 rounded-2xl text-[11px] text-neutral-600 grid grid-cols-1 md:grid-cols-2 gap-3" id="subject-insight-tips"></div>
+      </div>
+
+      <!-- Row 4: All-Subjects National Comparison (Integrated from Dual Tab) -->
+      <div class="apple-card p-6 rounded-3xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-neutral-900" id="dual-main-chart-title">주요 과목 전국 백분위(%) 한눈에 비교</h2>
+            <p class="text-xs text-neutral-500" id="dual-main-chart-sub">공식 전국 성적통지표 기준 [100% 최상단]</p>
           </div>
-          <div class="p-3.5 bg-neutral-50 rounded-2xl text-[11px] text-neutral-600 space-y-1.5" id="subject-insight-tips"></div>
+
+          <div class="flex bg-neutral-100 p-1 rounded-2xl text-xs font-semibold no-print">
+            <button onclick="setDualViewMode('national_percentile')" id="btn-dual-nat-pct" class="exam-toggle-btn active px-3 py-1 rounded-xl transition-all">전국 백분위(%)</button>
+            <button onclick="setDualViewMode('national_std')" id="btn-dual-nat-std" class="exam-toggle-btn px-3 py-1 rounded-xl transition-all text-neutral-600 hover:text-neutral-900">전국 표준점수</button>
+          </div>
+        </div>
+        <div class="h-72">
+          <canvas id="dualMainChart"></canvas>
         </div>
       </div>
     </div>
@@ -2396,6 +2411,7 @@
 
     let currentGradeFilter = "all";
     let selectedSubject = "수학";
+    let subjectNatMode = "percentile";
     let dualViewMode = "national_percentile";
     let activeDetailedExamIndex = 3;
     let showGoalLine = true;
@@ -2407,6 +2423,7 @@
     let overviewTotalChart = null;
     let radarBalanceChart = null;
     let subjectScoreChart = null;
+    let subjectNationalChart = null;
     let subjectRankChart = null;
     let subjectGradeChart = null;
     let mathRadarChart = null;
@@ -2423,6 +2440,10 @@
     };
 
     window.addEventListener('DOMContentLoaded', async () => {
+      if (typeof ChartDataLabels !== 'undefined') {
+        Chart.register(ChartDataLabels);
+        Chart.defaults.plugins.datalabels.display = false;
+      }
       lucide.createIcons();
       await loadExternalDataIfAvailable();
       refreshDashboard();
@@ -2478,20 +2499,18 @@
       initOverviewCharts();
       renderOverviewCards();
 
-      // 2. Subject Trends
+      // 2. Subject Trends (includes National Percentile / Std Score comparison)
       initSubjectFilterButtons();
       initSubjectCharts();
+      initDualChart();
 
       // 3. Diagnostics & Questions
       renderDiagnosticsTab();
 
-      // 4. National Percentile & Std Score
-      initDualChart();
-
-      // 5. STEM Admission
+      // 4. STEM Admission
       renderAdmissionTab();
 
-      // 6. Detailed Scorecard
+      // 5. Detailed Scorecard
       renderDetailedExamButtons();
       renderDetailedTable(activeDetailedExamIndex);
       lucide.createIcons();
@@ -2519,10 +2538,9 @@
       } else if (tabId === 'tab-subject') {
         initSubjectFilterButtons();
         initSubjectCharts();
+        initDualChart();
       } else if (tabId === 'tab-exam-diagnostics') {
         renderDiagnosticsTab();
-      } else if (tabId === 'tab-dual') {
-        initDualChart();
       } else if (tabId === 'tab-admission-stem') {
         renderAdmissionTab();
       } else if (tabId === 'tab-table') {
@@ -3059,16 +3077,31 @@
 
     function initDualChart() {
       if (dualMainChart) dualMainChart.destroy();
-      const ctx = document.getElementById('dualMainChart').getContext('2d');
+      const canvas = document.getElementById('dualMainChart');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
       dualMainChart = new Chart(ctx, {
         type: 'line',
         data: { labels: [], datasets: [] },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { top: 24, right: 18 } },
           interaction: { mode: 'nearest', intersect: true },
           plugins: {
             legend: { position: 'top', labels: { font: { family: 'Pretendard', size: 12, weight: 'bold' } } },
+            datalabels: {
+              display: 'auto',
+              clamp: true,
+              align: 'top',
+              offset: 5,
+              color: (ctx) => ctx.dataset.borderColor || '#1d1d1f',
+              backgroundColor: 'rgba(255, 255, 255, 0.88)',
+              borderRadius: 4,
+              padding: { top: 1, bottom: 1, left: 4, right: 4 },
+              font: { family: 'Pretendard', size: 10, weight: '700' },
+              formatter: (v) => v == null ? '' : (dualViewMode === 'national_percentile' ? `${v}%` : `${v}`)
+            },
             tooltip: {
               displayColors: true,
               callbacks: {
@@ -3097,7 +3130,7 @@
     }
 
     function updateDualChart() {
-      if (!gradeData) return;
+      if (!gradeData || !dualMainChart) return;
       const filtered = getFilteredExams();
       const labels = filtered.map(e => e.timelineLabel);
       const subjects = ["수학", "과학탐구", "국어", "사회탐구"];
@@ -3106,11 +3139,11 @@
       const subEl = document.getElementById('dual-main-chart-sub');
       if (titleEl && subEl) {
         if (dualViewMode === 'national_percentile') {
-          titleEl.innerText = '과목별 전국 백분위(%) 변화 추이';
-          subEl.innerText = '공식 전국 성적통지표 기준 [100% 최상단 · 지점 호버 시 해당 과목만 표시]';
+          titleEl.innerText = '전 과목 전국 백분위(%) 비교 추이';
+          subEl.innerText = '공식 전국 성적통지표 기준 [100% 최상단 · 지점 호버 시 해당 과목 상세 표시]';
         } else {
-          titleEl.innerText = '과목별 전국 표준점수 변화 추이';
-          subEl.innerText = '공식 전국 성적통지표 기준 [고득점 상단 · 지점 호버 시 해당 과목만 표시]';
+          titleEl.innerText = '전 과목 전국 표준점수 비교 추이';
+          subEl.innerText = '공식 전국 성적통지표 기준 [고득점 상단 · 지점 호버 시 해당 과목 상세 표시]';
         }
       }
 
@@ -3140,8 +3173,8 @@
       if (dualViewMode === 'national_percentile') {
         dualMainChart.options.scales.y.reverse = false;
         dualMainChart.options.scales.y.min = 65;
-        dualMainChart.options.scales.y.max = 100;
-        dualMainChart.options.scales.y.ticks.callback = v => `${v}%`;
+        dualMainChart.options.scales.y.max = 104;
+        dualMainChart.options.scales.y.ticks.callback = v => v <= 100 ? `${v}%` : '';
       } else {
         dualMainChart.options.scales.y.reverse = false;
         dualMainChart.options.scales.y.min = 40;
@@ -3165,11 +3198,56 @@
         data: {
           labels: labels,
           datasets: [
-            { type: 'bar', label: '전체 총점 (450점 만점)', data: overallScores, backgroundColor: 'rgba(0, 113, 227, 0.85)', borderRadius: 8, barPercentage: 0.4 },
-            { type: 'line', label: '국수영 총점 (300점 만점)', data: majorScores, borderColor: '#34c759', borderWidth: 2.5, pointRadius: 5, tension: 0.3 }
+            {
+              type: 'bar',
+              label: '전체 총점 (450점 만점)',
+              data: overallScores,
+              backgroundColor: 'rgba(0, 113, 227, 0.85)',
+              borderRadius: 8,
+              barPercentage: 0.4,
+              datalabels: {
+                display: true,
+                anchor: 'end',
+                align: 'top',
+                offset: 2,
+                color: '#0071e3',
+                font: { family: 'Pretendard', size: 11, weight: '800' },
+                formatter: v => v != null ? `${v}점` : ''
+              }
+            },
+            {
+              type: 'line',
+              label: '국수영 총점 (300점 만점)',
+              data: majorScores,
+              borderColor: '#34c759',
+              backgroundColor: '#34c759',
+              borderWidth: 2.5,
+              pointRadius: 5,
+              tension: 0.3,
+              datalabels: {
+                display: true,
+                align: 'bottom',
+                offset: 6,
+                color: '#1e8e3e',
+                backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                borderRadius: 4,
+                padding: { top: 1, bottom: 1, left: 4, right: 4 },
+                font: { family: 'Pretendard', size: 11, weight: '800' },
+                formatter: v => v != null ? `${v}점` : ''
+              }
+            }
           ]
         },
-        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'nearest', intersect: true }, scales: { y: { min: 150, max: 460, grid: { color: 'rgba(0,0,0,0.04)' } }, x: { grid: { display: false } } } }
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 24, right: 12 } },
+          interaction: { mode: 'nearest', intersect: true },
+          scales: {
+            y: { min: 150, max: 490, grid: { color: 'rgba(0,0,0,0.04)' } },
+            x: { grid: { display: false } }
+          }
+        }
       });
 
       const subjects = ["수학", "과학탐구", "국어", "영어", "한국사", "사회탐구"];
@@ -3269,14 +3347,69 @@
       updateSubjectCharts();
     }
 
+    function setSubjectNatMode(mode) {
+      subjectNatMode = mode;
+      const btnPct = document.getElementById('btn-sub-nat-pct');
+      const btnStd = document.getElementById('btn-sub-nat-std');
+      if (btnPct && btnStd) {
+        if (mode === 'percentile') {
+          btnPct.className = 'px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-600 text-white shadow-sm';
+          btnStd.className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-neutral-600 hover:bg-neutral-100';
+        } else {
+          btnStd.className = 'px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-600 text-white shadow-sm';
+          btnPct.className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-neutral-600 hover:bg-neutral-100';
+        }
+      }
+      updateSubjectCharts();
+    }
+
     function initSubjectCharts() {
       if (subjectScoreChart) subjectScoreChart.destroy();
       const ctxScore = document.getElementById('subjectScoreChart').getContext('2d');
       subjectScoreChart = new Chart(ctxScore, {
         type: 'line',
         data: { labels: [], datasets: [] },
-        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'nearest', intersect: true }, scales: { y: { grid: { color: 'rgba(0,0,0,0.04)' } }, x: { grid: { display: false } } } }
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 24, right: 18 } },
+          interaction: { mode: 'nearest', intersect: true },
+          scales: {
+            y: { grace: '12%', grid: { color: 'rgba(0,0,0,0.04)' } },
+            x: { grid: { display: false } }
+          }
+        }
       });
+
+      if (subjectNationalChart) subjectNationalChart.destroy();
+      const natCanvas = document.getElementById('subjectNationalChart');
+      if (natCanvas) {
+        const ctxNat = natCanvas.getContext('2d');
+        subjectNationalChart = new Chart(ctxNat, {
+          type: 'line',
+          data: { labels: [], datasets: [] },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { top: 24, right: 18 } },
+            interaction: { mode: 'nearest', intersect: true },
+            plugins: {
+              legend: { position: 'top', labels: { font: { family: 'Pretendard', size: 11, weight: 'bold' } } },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => subjectNatMode === 'percentile'
+                    ? `전국 백분위: ${ctx.raw}%`
+                    : `전국 표준점수: ${ctx.raw}점`
+                }
+              }
+            },
+            scales: {
+              y: { grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { font: { family: 'Pretendard' } } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
 
       if (subjectRankChart) subjectRankChart.destroy();
       const ctxRank = document.getElementById('subjectRankChart').getContext('2d');
@@ -3286,6 +3419,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { top: 24, bottom: 12, right: 18 } },
           interaction: { mode: 'nearest', intersect: true },
           scales: {
             y: {
@@ -3315,7 +3449,16 @@
       subjectGradeChart = new Chart(ctxGrade, {
         type: 'line',
         data: { labels: [], datasets: [] },
-        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'nearest', intersect: true }, scales: { y: { reverse: true, min: 1, max: 9, grid: { color: 'rgba(0,0,0,0.04)' } }, x: { grid: { display: false } } } }
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 24, right: 18 } },
+          interaction: { mode: 'nearest', intersect: true },
+          scales: {
+            y: { reverse: true, min: 1, max: 9, grid: { color: 'rgba(0,0,0,0.04)' } },
+            x: { grid: { display: false } }
+          }
+        }
       });
       updateSubjectCharts();
     }
@@ -3324,43 +3467,203 @@
       if (!gradeData) return;
       const filtered = getFilteredExams();
       const labels = filtered.map(e => e.timelineLabel);
-      const myScores = filtered.map(e => e.subjects.find(s => s.name === selectedSubject)?.rawScore || null);
-      const avgScores = filtered.map(e => e.subjects.find(s => s.name === selectedSubject)?.gradeAvg || null);
-      const schoolRanks = filtered.map(e => e.subjects.find(s => s.name === selectedSubject)?.schoolRank || null);
-      const classRanks = filtered.map(e => e.subjects.find(s => s.name === selectedSubject)?.classRank || null);
-      const grades = filtered.map(e => e.subjects.find(s => s.name === selectedSubject)?.grade || null);
+      const myScores = filtered.map(e => e.subjects.find(s => s.name === selectedSubject)?.rawScore ?? null);
+      const avgScores = filtered.map(e => {
+        const sub = e.subjects.find(s => s.name === selectedSubject);
+        return sub?.gradeAvg ?? sub?.nationalAvg ?? null;
+      });
+      const natValues = filtered.map(e => {
+        const sub = e.subjects.find(s => s.name === selectedSubject);
+        if (!sub) return null;
+        return subjectNatMode === 'percentile' ? (sub.nationalPercentile ?? null) : (sub.nationalStdScore ?? null);
+      });
+      const schoolRanks = filtered.map(e => e.subjects.find(s => s.name === selectedSubject)?.schoolRank ?? null);
+      const classRanks = filtered.map(e => e.subjects.find(s => s.name === selectedSubject)?.classRank ?? null);
+      const grades = filtered.map(e => e.subjects.find(s => s.name === selectedSubject)?.grade ?? null);
       const color = SUBJECT_COLORS[selectedSubject] || { line: '#0071e3' };
 
-      // 1. Chart 1: Raw Scores vs Grade Average
+      // 1. Chart 1: Raw Scores vs Average
       subjectScoreChart.data = {
         labels: labels,
         datasets: [
-          { label: `${selectedSubject} 원점수`, data: myScores, borderColor: color.line, borderWidth: 2.5, pointRadius: 5 },
-          { label: '학년 평균', data: avgScores, borderColor: '#86868b', borderWidth: 1.5, borderDash: [4, 4] }
+          {
+            label: `${selectedSubject} 원점수`,
+            data: myScores,
+            borderColor: color.line,
+            backgroundColor: color.line,
+            borderWidth: 2.5,
+            pointRadius: 5,
+            datalabels: {
+              display: true,
+              align: 'top',
+              offset: 6,
+              color: color.line,
+              backgroundColor: 'rgba(255, 255, 255, 0.9)',
+              borderRadius: 4,
+              padding: { top: 1, bottom: 1, left: 4, right: 4 },
+              font: { family: 'Pretendard', size: 11, weight: '800' },
+              formatter: v => v != null ? `${v}점` : ''
+            }
+          },
+          {
+            label: '학년/전국 평균',
+            data: avgScores,
+            borderColor: '#86868b',
+            backgroundColor: '#86868b',
+            borderWidth: 1.5,
+            borderDash: [4, 4],
+            pointRadius: 3.5,
+            datalabels: {
+              display: true,
+              align: 'bottom',
+              offset: 5,
+              color: '#6e6e73',
+              backgroundColor: 'rgba(255, 255, 255, 0.88)',
+              borderRadius: 4,
+              padding: { top: 1, bottom: 1, left: 3, right: 3 },
+              font: { family: 'Pretendard', size: 10, weight: '700' },
+              formatter: v => v != null ? `${v}` : ''
+            }
+          }
         ]
       };
       subjectScoreChart.update();
 
-      // 2. Chart 2: School & Class Ranks (Inverted Y-axis)
+      // 2. Chart 2: Selected Subject National Percentile / Standard Score
+      const natCanvas = document.getElementById('subjectNationalChart');
+      const natEmpty = document.getElementById('subject-nat-empty');
+      const hasNat = natValues.some(v => v !== null);
+      if (natCanvas && natEmpty) {
+        if (!hasNat) {
+          natCanvas.classList.add('hidden');
+          natEmpty.classList.remove('hidden');
+        } else {
+          natCanvas.classList.remove('hidden');
+          natEmpty.classList.add('hidden');
+        }
+      }
+      if (subjectNationalChart && hasNat) {
+        const isPct = subjectNatMode === 'percentile';
+        const minVal = Math.min(...natValues.filter(v => v !== null));
+        const maxVal = Math.max(...natValues.filter(v => v !== null));
+        subjectNationalChart.options.scales.y.min = isPct ? Math.max(0, Math.floor((minVal - 10) / 5) * 5) : Math.max(0, Math.floor((minVal - 15) / 10) * 10);
+        subjectNationalChart.options.scales.y.max = isPct ? 104 : Math.ceil((maxVal + 15) / 10) * 10;
+        subjectNationalChart.options.scales.y.ticks.callback = v => isPct ? (v <= 100 ? `${v}%` : '') : `${v}점`;
+        subjectNationalChart.data = {
+          labels: labels,
+          datasets: [{
+            label: `${selectedSubject} ${isPct ? '전국 백분위(%)' : '전국 표준점수'}`,
+            data: natValues,
+            borderColor: '#4f46e5',
+            backgroundColor: 'rgba(79, 70, 229, 0.12)',
+            fill: true,
+            borderWidth: 2.5,
+            pointRadius: 5.5,
+            pointBackgroundColor: '#4f46e5',
+            tension: 0.2,
+            datalabels: {
+              display: true,
+              clamp: true,
+              align: 'top',
+              offset: 6,
+              color: '#4338ca',
+              backgroundColor: 'rgba(255, 255, 255, 0.92)',
+              borderRadius: 4,
+              padding: { top: 1, bottom: 1, left: 4, right: 4 },
+              font: { family: 'Pretendard', size: 11, weight: '800' },
+              formatter: v => v != null ? (isPct ? `${v}%` : `${v}점`) : ''
+            }
+          }]
+        };
+        subjectNationalChart.update();
+      }
+
+      // 3. Chart 3: School & Class Ranks (Inverted Y-axis)
       const validSchoolRanks = schoolRanks.filter(r => r !== null);
       const maxSchoolRank = validSchoolRanks.length > 0 ? Math.max(...validSchoolRanks) : 50;
-      subjectRankChart.options.scales.y.max = Math.ceil((maxSchoolRank + 10) / 10) * 10;
+      subjectRankChart.options.scales.y.max = Math.ceil((maxSchoolRank + 15) / 10) * 10;
       subjectRankChart.data = {
         labels: labels,
         datasets: [
-          { label: '학교(전교) 석차', data: schoolRanks, borderColor: '#0071e3', backgroundColor: '#0071e3', borderWidth: 2.5, pointRadius: 6, tension: 0.2 },
-          { label: '학급 석차', data: classRanks, borderColor: '#af52de', backgroundColor: '#af52de', borderWidth: 2, pointRadius: 5, borderDash: [4, 3], tension: 0.2 }
+          {
+            label: '학교(전교) 석차',
+            data: schoolRanks,
+            borderColor: '#0071e3',
+            backgroundColor: '#0071e3',
+            borderWidth: 2.5,
+            pointRadius: 6,
+            tension: 0.2,
+            datalabels: {
+              display: true,
+              align: 'bottom',
+              offset: 5,
+              color: '#0071e3',
+              backgroundColor: 'rgba(255, 255, 255, 0.9)',
+              borderRadius: 4,
+              padding: { top: 1, bottom: 1, left: 4, right: 4 },
+              font: { family: 'Pretendard', size: 11, weight: '800' },
+              formatter: v => v != null ? `${v}위` : ''
+            }
+          },
+          {
+            label: '학급 석차',
+            data: classRanks,
+            borderColor: '#af52de',
+            backgroundColor: '#af52de',
+            borderWidth: 2,
+            pointRadius: 5,
+            borderDash: [4, 3],
+            tension: 0.2,
+            datalabels: {
+              display: true,
+              align: 'top',
+              offset: 5,
+              color: '#9333ea',
+              backgroundColor: 'rgba(255, 255, 255, 0.9)',
+              borderRadius: 4,
+              padding: { top: 1, bottom: 1, left: 4, right: 4 },
+              font: { family: 'Pretendard', size: 11, weight: '800' },
+              formatter: v => v != null ? `${v}위` : ''
+            }
+          }
         ]
       };
       subjectRankChart.update();
 
-      // 3. Chart 3: National Grade
+      // 4. Chart 4: National Grade
       const targetGoal = gradeData.student.targetGoals[selectedSubject] || 2;
       const gradeDatasets = [
-        { label: `${selectedSubject} 등급`, data: grades, borderColor: '#34c759', backgroundColor: 'rgba(52, 199, 89, 0.15)', fill: true, borderWidth: 2.5, pointRadius: 5 }
+        {
+          label: `${selectedSubject} 등급`,
+          data: grades,
+          borderColor: '#34c759',
+          backgroundColor: 'rgba(52, 199, 89, 0.15)',
+          fill: true,
+          borderWidth: 2.5,
+          pointRadius: 5,
+          datalabels: {
+            display: true,
+            align: 'top',
+            offset: 6,
+            color: '#1e8e3e',
+            backgroundColor: 'rgba(255, 255, 255, 0.9)',
+            borderRadius: 4,
+            padding: { top: 1, bottom: 1, left: 4, right: 4 },
+            font: { family: 'Pretendard', size: 11, weight: '800' },
+            formatter: v => v != null ? `${v}등급` : ''
+          }
+        }
       ];
       if (showGoalLine) {
-        gradeDatasets.push({ label: `목표선 (${targetGoal}등급)`, data: labels.map(() => targetGoal), borderColor: '#ff3b30', borderWidth: 1.5, borderDash: [5, 4], pointRadius: 0 });
+        gradeDatasets.push({
+          label: `목표선 (${targetGoal}등급)`,
+          data: labels.map(() => targetGoal),
+          borderColor: '#ff3b30',
+          borderWidth: 1.5,
+          borderDash: [5, 4],
+          pointRadius: 0,
+          datalabels: { display: false }
+        });
       }
       subjectGradeChart.data = { labels: labels, datasets: gradeDatasets };
       subjectGradeChart.update();
